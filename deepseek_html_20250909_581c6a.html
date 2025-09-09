@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify Track Downloader</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Montserrat', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 0;
+            animation: bodyFadeIn 1s ease forwards;
+            overflow-x: hidden;
+        }
+        
+        @keyframes bodyFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .floating-shapes {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .shape {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.1;
+            animation: float 15s infinite linear;
+        }
+        
+        .shape:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            background: #1db954;
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+            animation-duration: 20s;
+        }
+        
+        .shape:nth-child(2) {
+            width: 120px;
+            height: 120px;
+            background: #1ed760;
+            top: 60%;
+            left: 80%;
+            animation-delay: -2s;
+            animation-duration: 18s;
+        }
+        
+        .shape:nth-child(3) {
+            width: 60px;
+            height: 60px;
+            background: #1db954;
+            top: 80%;
+            left: 20%;
+            animation-delay: -4s;
+            animation-duration: 22s;
+        }
+        
+        .shape:nth-child(4) {
+            width: 100px;
+            height: 100px;
+            background: #1ed760;
+            top: 30%;
+            left: 70%;
+            animation-delay: -6s;
+            animation-duration: 17s;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            25% {
+                transform: translate(20px, 40px) rotate(90deg);
+            }
+            50% {
+                transform: translate(0, 80px) rotate(180deg);
+            }
+            75% {
+                transform: translate(-20px, 40px) rotate(270deg);
+            }
+            100% {
+                transform: translate(0, 0) rotate(360deg);
+            }
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(18, 18, 18, 0.9);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-top: 20px;
+            transform: translateY(20px);
+            opacity: 0;
+            animation: containerSlideIn 0.8s ease forwards;
+            animation-delay: 0.3s;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        @keyframes containerSlideIn {
+            from { 
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to { 
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            transform: translateY(20px);
+            opacity: 0;
+            animation: headerSlideIn 0.8s ease forwards;
+        }
+        
+        @keyframes headerSlideIn {
+            from { 
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to { 
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #1db954;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            text-shadow: 0 2px 10px rgba(29, 185, 84, 0.3);
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.7;
+            font-weight: 400;
+        }
+        
+        .logo {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+            color: #1db954;
+            animation: logoPulse 2s infinite;
+            text-shadow: 0 0 20px rgba(29, 185, 84, 0.5);
+        }
+        
+        @keyframes logoPulse {
+            0% { 
+                transform: scale(1); 
+                text-shadow: 0 0 10px rgba(29, 185, 84, 0.5);
+            }
+            50% { 
+                transform: scale(1.1); 
+                text-shadow: 0 0 20px rgba(29, 185, 84, 0.8);
+            }
+            100% { 
+                transform: scale(1); 
+                text-shadow: 0 0 10px rgba(29, 185, 84, 0.5);
+            }
+        }
+        
+        .input-group {
+            display: flex;
+            margin-bottom: 25px;
+            background: #282828;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #3e3e3e;
+            transform: scale(0.95);
+            opacity: 0;
+            animation: inputGroupAppear 0.6s ease forwards;
+            animation-delay: 0.6s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .input-group:focus-within {
+            border-color: #1db954;
+            box-shadow: 0 4px 15px rgba(29, 185, 84, 0.3);
+        }
+        
+        @keyframes inputGroupAppear {
+            from { 
+                transform: scale(0.95);
+                opacity: 0;
+            }
+            to { 
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .input-group input {
+            flex: 1;
+            padding: 18px 20px;
+            border: none;
+            font-size: 1rem;
+            background: transparent;
+            color: #ffffff;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .input-group input:focus {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .input-group input::placeholder {
+            color: #b3b3b3;
+        }
+        
+        .input-group button {
+            padding: 18px 30px;
+            border: none;
+            background: linear-gradient(135deg, #1db954 0%, #1aa34a 100%);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            white-space: nowrap;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .input-group button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: 0.5s;
+        }
+        
+        .input-group button:hover::before {
+            left: 100%;
+        }
+        
+        .input-group button:hover {
+            background: linear-gradient(135deg, #1ed760 0%, #1db954 100%);
+            transform: scale(1.02);
+            box-shadow: 0 4px 15px rgba(29, 185, 84, 0.4);
+        }
+        
+        .track-info {
+            display: none;
+            background: #282828;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #1db954;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .track-info.active {
+            display: flex;
+            align-items: center;
+            animation: trackInfoAppear 0.5s ease forwards;
+        }
+        
+        @keyframes trackInfoAppear {
+            from { 
+                opacity: 0; 
+                transform: translateY(10px) scale(0.95); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            }
+        }
+        
+        .thumbnail {
+            width: 120px;
+            height: 120px;
+            border-radius: 6px;
+            margin-right: 20px;
+            object-fit: cover;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .thumbnail:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+        }
+        
+        .track-details {
+            flex: 1;
+        }
+        
+        .track-details h2 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            font-weight: 700;
+            color: #ffffff;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        .track-details p {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            margin-bottom: 15px;
+            font-weight: 400;
+        }
+        
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #1db954 0%, #1aa34a 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            animation: pulse 2s infinite;
+            box-shadow: 0 4px 15px rgba(29, 185, 84, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .download-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(-100%);
+            transition: transform 0.3s;
+        }
+        
+        .download-btn:hover::before {
+            transform: translateX(0);
+        }
+        
+        @keyframes pulse {
+            0% { 
+                box-shadow: 0 0 0 0 rgba(29, 185, 84, 0.4); 
+                transform: scale(1);
+            }
+            70% { 
+                box-shadow: 0 0 0 10px rgba(29, 185, 84, 0); 
+                transform: scale(1.05);
+            }
+            100% { 
+                box-shadow: 0 0 0 0 rgba(29, 185, 84, 0); 
+                transform: scale(1);
+            }
+        }
+        
+        .download-btn:hover {
+            background: linear-gradient(135deg, #1ed760 0%, #1db954 100%);
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(29, 185, 84, 0.4);
+            animation: none;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .loading.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid #1db954;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+            box-shadow: 0 0 10px rgba(29, 185, 84, 0.3);
+        }
+        
+        @keyframes spin {
+            0% { 
+                transform: rotate(0deg); 
+                border-top-color: #1db954;
+            }
+            25% { 
+                border-top-color: #1ed760;
+            }
+            50% { 
+                border-top-color: #1aa34a;
+            }
+            75% { 
+                border-top-color: #1ed760;
+            }
+            100% { 
+                transform: rotate(360deg); 
+                border-top-color: #1db954;
+            }
+        }
+        
+        .error {
+            display: none;
+            background: #e22134;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            text-align: center;
+            border-left: 4px solid #ff4d4d;
+            box-shadow: 0 4px 15px rgba(226, 33, 52, 0.3);
+        }
+        
+        .error.active {
+            display: block;
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            opacity: 0.6;
+            font-size: 0.9rem;
+            transform: translateY(20px);
+            opacity: 0;
+            animation: footerSlideIn 0.8s ease forwards;
+            animation-delay: 0.9s;
+            width: 100%;
+        }
+        
+        @keyframes footerSlideIn {
+            from { 
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to { 
+                transform: translateY(0);
+                opacity: 0.6;
+            }
+        }
+        
+        .spotify-brand {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+            font-weight: 700;
+        }
+        
+        .copyright {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            animation: fadeIn 1s ease forwards;
+            animation-delay: 1.2s;
+            opacity: 0;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            .input-group {
+                flex-direction: column;
+                background: transparent;
+                border: none;
+            }
+            
+            .input-group input {
+                border-radius: 8px;
+                margin-bottom: 10px;
+                background: #282828;
+                border: 1px solid #3e3e3e;
+            }
+            
+            .input-group button {
+                border-radius: 8px;
+            }
+            
+            .track-info.active {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .thumbnail {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+            
+            header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-shapes">
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+        <div class="shape"></div>
+    </div>
+    
+    <div class="logo">
+        <i class="fab fa-spotify"></i>
+    </div>
+    
+    <header>
+        <h1>Spotify Track Downloader</h1>
+        <p>Download your favorite Spotify tracks in MP3 format</p>
+    </header>
+    
+    <div class="container">
+        <div class="input-group">
+            <input type="text" id="spotifyUrl" placeholder="Paste Spotify track URL here">
+            <button id="fetchBtn"><i class="fas fa-search"></i> Fetch Track</button>
+        </div>
+        
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Fetching track information...</p>
+        </div>
+        
+        <div class="error" id="error">
+            <p id="errorMsg"></p>
+        </div>
+        
+        <div class="track-info" id="trackInfo">
+            <img class="thumbnail" id="trackThumb" src="" alt="Track thumbnail">
+            <div class="track-details">
+                <h2 id="trackTitle"></h2>
+                <p id="trackArtist"></p>
+                <a href="#" class="download-btn" id="downloadLink" download>
+                    <i class="fas fa-download"></i> Download MP3
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <div class="spotify-brand">
+            <i class="fab fa-spotify"></i>
+            <span>Spotify Downloader</span>
+        </div>
+        <div class="copyright">
+            <p>Bryson all right reserved</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const spotifyUrlInput = document.getElementById('spotifyUrl');
+            const fetchBtn = document.getElementById('fetchBtn');
+            const loadingElement = document.getElementById('loading');
+            const errorElement = document.getElementById('error');
+            const errorMsgElement = document.getElementById('errorMsg');
+            const trackInfoElement = document.getElementById('trackInfo');
+            const trackThumbElement = document.getElementById('trackThumb');
+            const trackTitleElement = document.getElementById('trackTitle');
+            const trackArtistElement = document.getElementById('trackArtist');
+            const downloadLinkElement = document.getElementById('downloadLink');
+            
+            // Add typing animation to placeholder
+            const placeholderText = "e.g., https://open.spotify.com/track/4PTG3Z6ehGkBFwjybzWkR8";
+            let i = 0;
+            
+            function typePlaceholder() {
+                if (i < placeholderText.length) {
+                    spotifyUrlInput.placeholder += placeholderText.charAt(i);
+                    i++;
+                    setTimeout(typePlaceholder, 50);
+                }
+            }
+            
+            // Start typing animation after a short delay
+            setTimeout(typePlaceholder, 1000);
+            
+            // API endpoint and key
+            const API_URL = 'https://kaiz-apis.gleeze.com/api/spotify-down';
+            const API_KEY = '0eb409d4-32ed-4531-b56f-ce56de95c810';
+            
+            fetchBtn.addEventListener('click', function() {
+                const spotifyUrl = spotifyUrlInput.value.trim();
+                
+                // Add button click animation
+                fetchBtn.style.transform = "scale(0.95)";
+                setTimeout(() => {
+                    fetchBtn.style.transform = "scale(1)";
+                }, 100);
+                
+                // Validate URL
+                if (!spotifyUrl) {
+                    showError('Please enter a Spotify URL');
+                    return;
+                }
+                
+                if (!isValidSpotifyUrl(spotifyUrl)) {
+                    showError('Please enter a valid Spotify track URL');
+                    return;
+                }
+                
+                // Hide previous errors and track info
+                errorElement.classList.remove('active');
+                trackInfoElement.classList.remove('active');
+                
+                // Show loading
+                loadingElement.classList.add('active');
+                
+                // Fetch track data
+                fetchTrackData(spotifyUrl);
+            });
+            
+            function isValidSpotifyUrl(url) {
+                return url.includes('open.spotify.com/track/');
+            }
+            
+            function fetchTrackData(url) {
+                // Construct the API URL with parameters
+                const apiUrl = `${API_URL}?url=${encodeURIComponent(url)}&apikey=${API_KEY}`;
+                
+                fetch(apiUrl)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        // Hide loading
+                        loadingElement.classList.remove('active');
+                        
+                        // Check if we got valid data
+                        if (data && data.title && data.url) {
+                            displayTrackInfo(data);
+                        } else {
+                            throw new Error('Invalid data received from API');
+                        }
+                    })
+                    .catch(error => {
+                        loadingElement.classList.remove('active');
+                        showError('Failed to fetch track: ' + error.message);
+                    });
+            }
+            
+            function displayTrackInfo(trackData) {
+                // Update track info elements
+                trackThumbElement.src = trackData.thumbnail;
+                trackTitleElement.textContent = trackData.title;
+                trackArtistElement.textContent = trackData.artist;
+                downloadLinkElement.href = trackData.url;
+                
+                // Add animation to the thumbnail
+                trackThumbElement.style.opacity = "0";
+                trackThumbElement.style.transform = "scale(0.8)";
+                
+                // Show track info
+                trackInfoElement.classList.add('active');
+                
+                // Animate thumbnail
+                setTimeout(() => {
+                    trackThumbElement.style.transition = "all 0.5s ease";
+                    trackThumbElement.style.opacity = "1";
+                    trackThumbElement.style.transform = "scale(1)";
+                }, 100);
+            }
+            
+            function showError(message) {
+                errorMsgElement.textContent = message;
+                errorElement.classList.add('active');
+                
+                // Add shake animation to input
+                spotifyUrlInput.style.animation = "shake 0.5s";
+                setTimeout(() => {
+                    spotifyUrlInput.style.animation = "";
+                }, 500);
+            }
+            
+            // Add scroll animation for elements
+            function checkScroll() {
+                const elements = document.querySelectorAll('.container, header, footer');
+                
+                elements.forEach(element => {
+                    const elementPosition = element.getBoundingClientRect().top;
+                    const screenPosition = window.innerHeight / 1.3;
+                    
+                    if (elementPosition < screenPosition) {
+                        element.style.opacity = 1;
+                        element.style.transform = 'translateY(0)';
+                    }
+                });
+            }
+            
+            // Initial check on load
+            window.addEventListener('load', checkScroll);
+            // Check on scroll
+            window.addEventListener('scroll', checkScroll);
+        });
+    </script>
+</body>
+</html>
